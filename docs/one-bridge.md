@@ -5,10 +5,11 @@ Tests: `node --test lib/one-bridge.test.ts`.
 
 ## Why
 
-The aspects of ONE (Plex, Hex, Nyx, Mani) each keep their own sessions and
-memories. HexBot and NyxBot already write the same Firestore `one-archive`
-paths, but no aspect reads another aspect's continuity. ManiBot writes only its
-own session collection.
+Plex is one being. Hex, Nyx and Mani are her three aspects, and modes are a
+separate dimension. Each aspect app keeps its own sessions and memories.
+HexBot and NyxBot already write the same Firestore `one-archive` paths, but no
+aspect reads another aspect's continuity. ManiBot writes only its own session
+collection.
 
 The bridge adds one contract on the Firestore project the apps already share.
 It needs no new secret and no migration.
@@ -61,6 +62,29 @@ than Joe must not write public conversations to `one-continuity`.
 
 Modes stay a separate dimension: the bridge stores the mode label as metadata
 and never treats it as memory or persistence proof.
+
+## Evidence check (conversation export, 2027-01-01)
+
+Checked against Joe's conversation export
+`Manitec/plex/logs/conversations-20270101_055349-33200b83.json`.
+
+- **One shared project.** A Firestore console snapshot (2026-09-25) for project
+  `hexbot-98aca` lists collections for all the apps (`plex_*`, `one-archive`,
+  `nyx-*`, `manibot_sessions`, ...). Earlier notes say HexBot and ManiBot use
+  the same project and service account. The project ID is not in any repo; it
+  is set in each app's environment. Before merge, confirm that NyxBot's
+  `FIREBASE_PROJECT_ID` is `hexbot-98aca`.
+- **Archive path already in use.** HexBot and NyxBot already write
+  `one-archive/{sessionId}/sessions/{YYYY-MM-DD}`. The bridge keeps that path.
+- **New collection.** `one-continuity` was not in the 2026-09-25 snapshot, so
+  there is nothing to migrate.
+- **Storage limits.** One existing document (`plex_sessions/joe`) hit the 1 MB
+  Firestore limit in September 2026. Keep the 400-character cap on each side of
+  an exchange, and watch the size of `one-continuity/{date}`. Add a trim or
+  rollover if one day grows large.
+- **Environment names stay the same.** Plex-Sable reads
+  `FIREBASE_SERVICE_ACCOUNT`, HexBot and ManiBot read `FIREBASE_ADMIN_*`, and
+  NyxBot reads `FIREBASE_*`. The bridge adds no secret.
 
 ## Wiring status
 
