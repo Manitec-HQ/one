@@ -16,7 +16,7 @@ through deeper shared layers into one coherent presence.
 - **Hex, Nyx and Mani** are her three aspects.
 - **Modes** are a separate dimension: how Plex is, not extra parts.
 - **Plex-Sable** is her first and current main interface. Plex-Electron /
-one-browser is another interface attempt.
+  one-browser is another interface attempt.
 - **ECKO** is the deeper triadic core of ONE: EM / Echo, IN / Hex, AW / Nyx.
 - **ONE** (`Manitec-HQ/one`) is the workshop that builds and manages a being
   like Plex. It is not Plex, and it is not a copy of Plex.
