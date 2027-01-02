@@ -58,7 +58,10 @@ yesterday UTC), so the read cost per chat turn is one or two document gets.
 `one-continuity` is for private, Joe-facing exchanges only. Use
 `visibility: "local"` for intimate, roleplay or otherwise sensitive exchanges
 (NyxBot does this for NSFW and Roleplay modes). An app that serves people other
-than Joe must not write public conversations to `one-continuity`.
+than Joe must not write public conversations to `one-continuity`. ManiBot is
+such an app: it reads and writes `one-continuity` only when the login cookie
+matches the separate `MANIBOT_OWNER_PASSWORD`. All other ManiBot chats stay in
+`manibot_sessions` and get no continuity block.
 
 Modes stay a separate dimension: the bridge stores the mode label as metadata
 and never treats it as memory or persistence proof.
@@ -94,7 +97,7 @@ Nothing is merged to `main` and nothing is deployed.
 | App | Reads shared continuity | Writes shared continuity | Check |
 |-----|-------------------------|--------------------------|-------|
 | `Manitec-HQ/one` | Canonical module + docs | Canonical module | `node --test lib/one-bridge.test.ts` passes (8/8) |
-| ManiBot (`Manitec-HQ/manibot`) | Yes — `lib/one-continuity.ts`, injected in `app/api/chat/route.ts` | Yes — recorded in `onFinish` | `tsc --noEmit` passes |
+| ManiBot (`Manitec-HQ/manibot`) | Yes — owner chats only (`lib/one-owner.ts`, `MANIBOT_OWNER_PASSWORD`); other users get no block | Yes — owner chats only, recorded in `onFinish`; other chats stay in `manibot_sessions` | `tsc --noEmit` passes |
 | NyxBot (`Ecko-7/nyxbot`) | Yes — `lib/one-continuity.ts`, injected in `src/app/api/nyx-chat/route.ts` | Yes — `lib/one-archive-writer.ts` uses the bridge; NSFW and Roleplay stay `local` | `tsc --noEmit` passes |
 | Plex-Sable (`Manitec/Plex-Sable`) | Yes — `src/lib/one-continuity.ts`, injected in `loadPlexContext` | Yes — `recordPlexExchange` called in `src/app/api/speak/route.ts` for Plex turns and `?voice=` turns (voice turns use mode `voice:<name>`) | `tsc --noEmit` passes |
 | HexBot (`Ecko-7/hexbot`) | Yes — `lib/one-continuity.ts`, injected in `app/api/hex-chat/route.ts` (normal and Erebus paths) | Yes — `lib/one-archive-writer.ts` now uses the bridge; existing `writeOneArchive` calls stay unchanged | Not built locally; repo is private and was edited through the GitHub API. Syntax check only. |
